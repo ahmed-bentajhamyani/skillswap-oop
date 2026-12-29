@@ -10,6 +10,57 @@ if ($_SESSION['role'] !== 'admin') {
     http_response_code(403);
     exit('Accès refusé.');
 }
+
+require_once __DIR__ . '/../config/db.php';
+$erreur = '';
+
+// Charger la compétence à modifier.
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$stmt = $pdo->prepare("SELECT * FROM competences WHERE id = ?");
+$stmt->execute([$id]);
+$competence = $stmt->fetch();
+
+if (!$competence) {
+    http_response_code(404);
+    exit('Compétence introuvable.');
+}
+
+$nom = $competence['nom'];
+$domaine = $competence['domaine'];
+
+// TODO : Ajouter la protection CSRF aux formulaires.
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $nom = $_POST['nom'] ?? '';
+    $domaine = $_POST['domaine'] ?? '';
+
+    if (!is_string($nom) || !is_string($domaine)) {
+        exit('Formulaire invalide.');
+    }
+
+    $nom = trim($nom);
+    $domaine = trim($domaine);
+
+    if ($nom === '' || $domaine === '') {
+        $erreur = 'Le nom et le domaine sont obligatoires.';
+    } elseif (iconv_strlen($nom, 'UTF-8') > 100 || iconv_strlen($domaine, 'UTF-8') > 100) {
+        $erreur = 'Le nom et le domaine sont limités à 100 caractères chacun.';
+    } else {
+        try {
+            $stmt = $pdo->prepare("UPDATE competences SET nom = ?, domaine = ? WHERE id = ?");
+            $stmt->execute([$nom, $domaine, $id]);
+
+            $_SESSION['succes'] = 'Compétence modifiée.';
+            header('Location: competences.php');
+            exit;
+        } catch (PDOException $exception) {
+            $erreur = 'Enregistrement impossible.';
+            // MySQL renvoie 1062 si le nom existe déjà.
+            if (($exception->errorInfo[1] ?? 0) === 1062) {
+                $erreur = 'Cette compétence existe déjà.';
+            }
+        }
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -31,20 +82,22 @@ if ($_SESSION['role'] !== 'admin') {
                     </h1>
                 </div>
             </div>
+            <?php if ($erreur !== ''): ?>
+                <p role="alert" class="mb-4 text-red-700"><?= htmlspecialchars($erreur) ?></p>
+            <?php endif; ?>
             <section class="rounded-2xl border border-slate-200 bg-white shadow-sm p-6">
-                <!-- TODO : Relier au traitement PHP de modification de compétence. -->
-                <form action="#" method="post" class="space-y-5">
+                <form method="post" class="space-y-5">
                     <div>
                         <label for="nom" class="block text-sm font-semibold text-slate-800">Nom de la compétence</label>
-                        <input id="nom" name="nom" type="text"
+                        <input id="nom" maxlength="100" value="<?= htmlspecialchars($nom) ?>" name="nom" type="text"
                             class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-                            required value="Mécanique vélo" placeholder="Ex. Photographie">
+                            required placeholder="Ex. Photographie">
                     </div>
                     <div>
                         <label for="domaine" class="block text-sm font-semibold text-slate-800">Domaine</label>
-                        <input id="domaine" name="domaine" type="text"
+                        <input id="domaine" maxlength="100" value="<?= htmlspecialchars($domaine) ?>" name="domaine" type="text"
                             class="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-100"
-                            required value="Bricolage" placeholder="Ex. Art">
+                            required placeholder="Ex. Art">
                     </div>
                     <div class="flex flex-wrap gap-2">
                         <button type="submit"
