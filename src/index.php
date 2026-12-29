@@ -153,10 +153,8 @@ $ateliers = $requete->fetchAll();
                     </div>
                     <div class="mt-auto flex items-center justify-between gap-3 border-t border-slate-100 pt-4">
                         <span class="font-bold text-emerald-800"><?= $atelier['prix'] == 0 ? 'Gratuit' : $atelier['prix'] . ' DH' ?></span>
-                        <details class="ml-4 flex-1 text-sm">
-                            <summary class="cursor-pointer text-right font-semibold">Voir le détail</summary>
-                            <p class="mt-2"><?= e($atelier['description']) ?></p>
-                        </details>
+                        <a href="atelier.php?id=<?= $atelier['id'] ?>"
+                            class="rounded-xl border border-slate-300 px-4 py-2 text-sm font-semibold hover:bg-slate-50">Voir le détail</a>
                     </div>
                 </article>
             <?php endforeach; ?>
