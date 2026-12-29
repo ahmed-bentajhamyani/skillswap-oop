@@ -32,6 +32,12 @@ $ateliers = $stmt->fetchAll();
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <?php include __DIR__ . '/includes/header-member.php'; ?>
     <main class="mx-auto min-h-[70vh] max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+        <?php if (isset($_SESSION['succes'])): ?>
+            <p role="status" class="mb-5 rounded-xl bg-emerald-100 p-4 text-emerald-900">
+                <?= htmlspecialchars($_SESSION['succes']) ?>
+            </p>
+            <?php unset($_SESSION['succes']); ?>
+        <?php endif; ?>
         <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
                 <h1 class="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Mes ateliers (<?= count($ateliers) ?>)</h1>
