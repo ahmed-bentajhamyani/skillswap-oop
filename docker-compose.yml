@@ -1,10 +1,9 @@
 services:
   mysql:
     image: mysql:8.0
+    container_name: skillswap_mysql
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
       - "127.0.0.1:${MYSQL_PORT}:3306"
@@ -12,10 +11,10 @@ services:
       - mysql_data:/var/lib/mysql
 
   phpmyadmin:
-    image: phpmyadmin:5.2
+    image: phpmyadmin:latest
+    container_name: skillswap_phpmyadmin
     environment:
       PMA_HOST: mysql
-      PMA_PORT: 3306
     ports:
       - "127.0.0.1:${PHPMYADMIN_PORT}:80"
     depends_on:
@@ -23,18 +22,11 @@ services:
 
   php:
     build: .
-    environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_NAME: ${MYSQL_DATABASE}
-      DB_USER: ${MYSQL_USER}
-      DB_PASSWORD: ${MYSQL_PASSWORD}
+    container_name: skillswap_php
     ports:
       - "127.0.0.1:${PHP_PORT}:80"
     volumes:
       - ./src:/var/www/html
-    depends_on:
-      - mysql
 
 volumes:
   mysql_data:
