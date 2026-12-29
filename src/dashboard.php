@@ -18,6 +18,8 @@ $animateurId = $_SESSION['utilisateur_id'];
 $stmt = $pdo->prepare("SELECT * FROM ateliers WHERE animateur_id = ? ORDER BY date_atelier");
 $stmt->execute([$animateurId]);
 $ateliers = $stmt->fetchAll();
+
+// TODO : Générer un jeton CSRF aléatoire et le conserver dans la session.
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -32,6 +34,12 @@ $ateliers = $stmt->fetchAll();
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
     <?php include __DIR__ . '/includes/header-member.php'; ?>
     <main class="mx-auto min-h-[70vh] max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+        <?php if (isset($_SESSION['erreur'])): ?>
+            <p role="alert" class="mb-5 rounded-xl bg-red-100 p-4 text-red-900">
+                <?= htmlspecialchars($_SESSION['erreur']) ?>
+            </p>
+            <?php unset($_SESSION['erreur']); ?>
+        <?php endif; ?>
         <?php if (isset($_SESSION['succes'])): ?>
             <p role="status" class="mb-5 rounded-xl bg-emerald-100 p-4 text-emerald-900">
                 <?= htmlspecialchars($_SESSION['succes']) ?>
@@ -74,10 +82,12 @@ $ateliers = $stmt->fetchAll();
                                     <div class="flex flex-wrap gap-2">
                                         <a href="ateliers/edit.php?id=<?= $atelier['id'] ?>"
                                             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Modifier</a>
-                                        <form action="#" method="post">
+                                        <form action="ateliers/delete.php" method="post"
+                                            onsubmit="return confirm('Supprimer définitivement cet atelier ?')">
                                             <input type="hidden" name="id" value="<?= $atelier['id'] ?>">
-                                            <button type="submit" disabled title="Suppression bientôt disponible"
-                                                class="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-700 disabled:cursor-not-allowed disabled:opacity-50">Supprimer</button>
+                                            <!-- TODO : Envoyer le jeton CSRF dans un champ caché. -->
+                                            <button type="submit"
+                                                class="inline-flex items-center justify-center rounded-xl border border-rose-200 bg-white px-3.5 py-2 text-sm font-semibold text-rose-700 hover:bg-rose-50">Supprimer</button>
                                         </form>
                                     </div>
                                 </td>
