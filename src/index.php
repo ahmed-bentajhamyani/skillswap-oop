@@ -64,6 +64,12 @@ $ateliers = $requete->fetchAll();
     }
     ?>
     <main class="mx-auto min-h-[70vh] max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
+        <?php if (isset($_SESSION['succes'])): ?>
+            <p role="status" class="mb-5 rounded-xl bg-emerald-100 p-4 text-emerald-900">
+                <?= htmlspecialchars($_SESSION['succes']) ?>
+            </p>
+            <?php unset($_SESSION['succes']); ?>
+        <?php endif; ?>
         <section class="mb-9 rounded-3xl bg-emerald-900 px-6 py-9 text-white sm:px-10 sm:py-12">
             <h1 class="max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Apprenez de vos voisins.</h1>
             <p class="mt-4 max-w-xl text-base leading-relaxed text-emerald-100 sm:text-lg">Découvrez les ateliers près
