@@ -9,12 +9,12 @@
         <nav aria-label="Navigation principale" class="flex flex-wrap items-center gap-1">
             <a href="/index.php"
                 class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Catalogue</a>
-            <a href="/admin/competences.html"
+            <a href="/admin/competences.php"
                 class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Compétences</a>
         </nav>
         <div class="flex flex-wrap items-center gap-2">
-            <form action="#" method="post">
-                <!-- TODO : traitement de déconnexion et protection CSRF -->
+            <span class="text-sm"><?= htmlspecialchars($_SESSION['nom']) ?></span>
+            <form action="/logout.php" method="post">
                 <button type="submit"
                     class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Déconnexion</button>
             </form>

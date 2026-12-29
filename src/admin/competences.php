@@ -1,3 +1,16 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['utilisateur_id'])) {
+    header('Location: /login.php');
+    exit;
+}
+
+if ($_SESSION['role'] !== 'admin') {
+    http_response_code(403);
+    exit('Accès refusé.');
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -9,7 +22,7 @@
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <!-- TODO : intégrer le composant includes/header-admin.html -->
+    <?php include __DIR__ . '/../includes/header-admin.php'; ?>
     <main class="mx-auto min-h-[70vh] max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
         <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -61,7 +74,7 @@
                                 <td class="px-5 py-4 align-middle">Bricolage</td>
                                 <td class="px-5 py-4 align-middle">
                                     <div class="flex flex-wrap gap-2">
-                                        <a href="competence-edit.html"
+                                        <a href="competence-edit.php"
                                             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Modifier</a>
                                         <form action="#" method="post">
                                             <!-- TODO : identifiant et jeton CSRF -->
@@ -78,7 +91,7 @@
                                 <td class="px-5 py-4 align-middle">Bricolage</td>
                                 <td class="px-5 py-4 align-middle">
                                     <div class="flex flex-wrap gap-2">
-                                        <a href="competence-edit.html"
+                                        <a href="competence-edit.php"
                                             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Modifier</a>
                                         <form action="#" method="post">
                                             <!-- TODO : identifiant et jeton CSRF -->
@@ -95,7 +108,7 @@
                                 <td class="px-5 py-4 align-middle">Art</td>
                                 <td class="px-5 py-4 align-middle">
                                     <div class="flex flex-wrap gap-2">
-                                        <a href="competence-edit.html"
+                                        <a href="competence-edit.php"
                                             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Modifier</a>
                                         <form action="#" method="post">
                                             <!-- TODO : identifiant et jeton CSRF -->
@@ -112,7 +125,7 @@
                                 <td class="px-5 py-4 align-middle">Numérique</td>
                                 <td class="px-5 py-4 align-middle">
                                     <div class="flex flex-wrap gap-2">
-                                        <a href="competence-edit.html"
+                                        <a href="competence-edit.php"
                                             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Modifier</a>
                                         <form action="#" method="post">
                                             <!-- TODO : identifiant et jeton CSRF -->
@@ -129,7 +142,7 @@
                                 <td class="px-5 py-4 align-middle">Cuisine</td>
                                 <td class="px-5 py-4 align-middle">
                                     <div class="flex flex-wrap gap-2">
-                                        <a href="competence-edit.html"
+                                        <a href="competence-edit.php"
                                             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Modifier</a>
                                         <form action="#" method="post">
                                             <!-- TODO : identifiant et jeton CSRF -->
@@ -146,7 +159,7 @@
                                 <td class="px-5 py-4 align-middle">Langues</td>
                                 <td class="px-5 py-4 align-middle">
                                     <div class="flex flex-wrap gap-2">
-                                        <a href="competence-edit.html"
+                                        <a href="competence-edit.php"
                                             class="inline-flex items-center justify-center rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-700">Modifier</a>
                                         <form action="#" method="post">
                                             <!-- TODO : identifiant et jeton CSRF -->
@@ -162,7 +175,7 @@
             </section>
         </div>
     </main>
-    <!-- TODO : intégrer le composant includes/footer.html -->
+    <?php include __DIR__ . '/../includes/footer.html'; ?>
 </body>
 
 </html>

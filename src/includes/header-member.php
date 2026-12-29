@@ -6,8 +6,8 @@
             </a>
         <nav aria-label="Navigation principale" class="flex flex-wrap items-center gap-1">
             <a href="/index.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Catalogue</a>
-            <a href="/dashboard.html" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Mes ateliers</a>
-            <a href="/profil.html" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Mon profil</a>
+            <a href="/dashboard.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Mes ateliers</a>
+            <a href="/profil.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Mon profil</a>
         </nav>
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm"><?= htmlspecialchars($_SESSION['nom']) ?></span>

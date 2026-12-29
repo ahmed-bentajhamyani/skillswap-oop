@@ -1,3 +1,16 @@
+<?php
+session_start();
+
+if (!isset($_SESSION['utilisateur_id'])) {
+    header('Location: /login.php');
+    exit;
+}
+
+if ($_SESSION['role'] !== 'membre') {
+    http_response_code(403);
+    exit('Accès refusé.');
+}
+?>
 <!DOCTYPE html>
 <html lang="fr">
 
@@ -9,7 +22,7 @@
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <!-- TODO : intégrer le composant includes/header-member.html -->
+    <?php include __DIR__ . '/includes/header-member.php'; ?>
     <main class="mx-auto min-h-[70vh] max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
         <div class="mx-auto max-w-3xl">
             <div class="mb-7 flex flex-wrap items-end justify-between gap-4">
@@ -59,7 +72,7 @@
             </section>
         </div>
     </main>
-    <!-- TODO : intégrer le composant includes/footer.html -->
+    <?php include __DIR__ . '/includes/footer.html'; ?>
 </body>
 
 </html>

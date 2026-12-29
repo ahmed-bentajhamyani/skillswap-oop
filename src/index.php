@@ -54,11 +54,15 @@ $ateliers = $requete->fetchAll();
 </head>
 
 <body class="min-h-screen bg-slate-50 text-slate-900 antialiased">
-    <?php if (isset($_SESSION['utilisateur_id'])): ?>
-        <?php include __DIR__ . '/includes/header-member.php'; ?>
-    <?php else: ?>
-        <?php include __DIR__ . '/includes/header.html'; ?>
-    <?php endif; ?>
+    <?php
+    if (!isset($_SESSION['utilisateur_id'])) {
+        include __DIR__ . '/includes/header.html';
+    } elseif ($_SESSION['role'] === 'admin') {
+        include __DIR__ . '/includes/header-admin.php';
+    } else {
+        include __DIR__ . '/includes/header-member.php';
+    }
+    ?>
     <main class="mx-auto min-h-[70vh] max-w-6xl px-4 py-9 sm:px-6 sm:py-12 lg:px-8">
         <section class="mb-9 rounded-3xl bg-emerald-900 px-6 py-9 text-white sm:px-10 sm:py-12">
             <h1 class="max-w-2xl text-3xl font-bold tracking-tight sm:text-5xl">Apprenez de vos voisins.</h1>
