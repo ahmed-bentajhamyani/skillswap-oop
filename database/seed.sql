@@ -12,7 +12,7 @@ INSERT INTO competences (id, nom,domaine) VALUES
 (6, 'HTML','Numérique'),(7, 'CSS','Numérique'),(8, 'Jardinage','Nature'),
 (9, 'Anglais','Langues'),(10, 'Yoga','Sport');
 
-INSERT INTO ateliers (id, titre,description,date_atelier,lieu,nombre_places,prix,niveau,utilisateur_id) VALUES
+INSERT INTO ateliers (id, titre,description,date_atelier,lieu,nombre_places,prix,niveau,animateur_id) VALUES
 (1, 'Réparer son vélo','Changez une chambre à air.',NOW()+INTERVAL 1 DAY,'Maison de quartier',8,0,'debutant',1),
 (2, 'Initiation à la photographie','Découvrez le cadrage.',NOW()+INTERVAL 2 DAY,'Parc central',10,40,'debutant',2),
 (3, 'Pains maison','Préparez votre levain.',NOW()+INTERVAL 3 DAY,'Cuisine collective',6,25,'intermediaire',3),

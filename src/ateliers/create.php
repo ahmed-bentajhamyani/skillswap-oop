@@ -79,13 +79,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($erreur === '') {
-        $utilisateurId = $_SESSION['utilisateur_id'];
+        $animateurId = $_SESSION['utilisateur_id'];
         try {
             // 5. Enregistrer l'atelier et ses compétences ensemble.
             $pdo->beginTransaction();
 
             $requete = $pdo->prepare("INSERT INTO ateliers
-                (titre, description, date_atelier, lieu, nombre_places, prix, niveau, utilisateur_id)
+                (titre, description, date_atelier, lieu, nombre_places, prix, niveau, animateur_id)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
             $requete->execute([
                 $titre,
@@ -95,7 +95,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $places,
                 $prix,
                 $niveau,
-                $utilisateurId
+                $animateurId
             ]);
 
             $atelierId = $pdo->lastInsertId();

@@ -19,7 +19,7 @@ $sql = "SELECT a.*, u.nom AS animateur,
                GROUP_CONCAT(c.nom ORDER BY c.nom SEPARATOR ', ') AS competences,
                GROUP_CONCAT(DISTINCT c.domaine ORDER BY c.domaine SEPARATOR ', ') AS domaines
         FROM ateliers a
-        JOIN utilisateurs u ON u.id = a.utilisateur_id
+        JOIN utilisateurs u ON u.id = a.animateur_id
         JOIN atelier_competence ac ON ac.atelier_id = a.id
         JOIN competences c ON c.id = ac.competence_id
         WHERE a.titre LIKE :titre";

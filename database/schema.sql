@@ -16,8 +16,8 @@ CREATE TABLE ateliers (
     nombre_places INT NOT NULL CHECK (nombre_places > 0),
     prix DECIMAL(8,2) NOT NULL CHECK (prix >= 0),
     niveau ENUM('debutant','intermediaire','avance') NOT NULL,
-    utilisateur_id INT NOT NULL,
-    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id)
+    animateur_id INT NOT NULL,
+    FOREIGN KEY (animateur_id) REFERENCES utilisateurs(id)
 );
 
 CREATE TABLE competences (

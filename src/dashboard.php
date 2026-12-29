@@ -14,9 +14,9 @@ if ($_SESSION['role'] !== 'membre') {
 require_once __DIR__ . '/config/db.php';
 
 // Récupérer uniquement les ateliers du membre connecté.
-$utilisateurId = $_SESSION['utilisateur_id'];
-$stmt = $pdo->prepare("SELECT * FROM ateliers WHERE utilisateur_id = ? ORDER BY date_atelier");
-$stmt->execute([$utilisateurId]);
+$animateurId = $_SESSION['utilisateur_id'];
+$stmt = $pdo->prepare("SELECT * FROM ateliers WHERE animateur_id = ? ORDER BY date_atelier");
+$stmt->execute([$animateurId]);
 $ateliers = $stmt->fetchAll();
 ?>
 <!DOCTYPE html>
