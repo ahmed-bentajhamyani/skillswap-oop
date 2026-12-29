@@ -11,6 +11,7 @@
                 class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Catalogue</a>
             <a href="/admin/competences.php"
                 class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Compétences</a>
+            <a href="/statistiques.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Statistiques</a>
         </nav>
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm"><?= htmlspecialchars($_SESSION['nom']) ?></span>

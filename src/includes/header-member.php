@@ -2,12 +2,13 @@
     <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
         <a href="/index.php" class="flex items-center gap-2.5 text-xl font-extrabold tracking-tight text-emerald-900" aria-label="SkillSwap, accueil">
             <span class="grid h-9 w-9 place-items-center rounded-xl bg-emerald-700 text-sm font-bold text-white" aria-hidden="true">SS</span>
-                SkillSwap
-            </a>
+            SkillSwap
+        </a>
         <nav aria-label="Navigation principale" class="flex flex-wrap items-center gap-1">
             <a href="/index.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Catalogue</a>
             <a href="/dashboard.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Mes ateliers</a>
             <a href="/profil.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Mon profil</a>
+            <a href="/statistiques.php" class="whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 hover:bg-slate-50 hover:text-slate-950">Statistiques</a>
         </nav>
         <div class="flex flex-wrap items-center gap-2">
             <span class="text-sm"><?= htmlspecialchars($_SESSION['nom']) ?></span>
@@ -17,4 +18,3 @@
         </div>
     </div>
 </header>
-
