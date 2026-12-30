@@ -11,10 +11,10 @@ Utilisez un dossier distinct pour ce brief afin de conserver le code de l’atel
 | Service | Conteneur | Accès depuis votre ordinateur |
 |---|---|---|
 | Application | `skillswap_procedural_php` | http://localhost:8001 |
-| Adminer | `skillswap_procedural_adminer` | http://localhost:8081 |
+| pgAdmin 4 | `skillswap_procedural_pgadmin` | http://localhost:8081 |
 | PostgreSQL | `skillswap_procedural_postgres` | `127.0.0.1:5433` |
 
-Dans Docker, PHP et Adminer utilisent le serveur `postgres` sur le port interne `5432`. Depuis un outil installé sur votre ordinateur, utilisez `127.0.0.1` et le port `5433`.
+Dans Docker, PHP et pgAdmin utilisent le serveur `postgres` sur le port interne `5432`. Depuis un outil installé sur votre ordinateur, utilisez `127.0.0.1` et le port `5433`.
 
 1. Démarrer Docker Desktop ou Docker Engine avec Compose.
 2. Copier `.env.example` vers `.env` si le fichier est absent. Pour une ancienne installation, reprendre les variables du nouvel exemple. Choisir un mot de passe local pour `POSTGRES_PASSWORD` avant le premier démarrage. Ne pas publier `.env` dans Git.
@@ -35,7 +35,11 @@ Ne pas importer ces fichiers une deuxième fois. Les données restent dans le vo
 
 ### Consulter les tables
 
-Dans [Adminer](http://localhost:8081), choisir **PostgreSQL** et renseigner les champs suivants.
+1. Ouvrir [pgAdmin 4](http://localhost:8081). Se connecter avec `PGADMIN_DEFAULT_EMAIL` et `PGADMIN_DEFAULT_PASSWORD` du fichier `.env`. Ces valeurs créent le compte pgAdmin au premier démarrage.
+2. Développer **Servers → SkillSwap - PHP procédural**. Saisir le mot de passe PostgreSQL (`POSTGRES_PASSWORD`) lorsque pgAdmin le demande.
+3. Ouvrir **Databases → skillswap_procedural_db → Schemas → public → Tables** pour consulter les quatre tables.
+
+Le serveur est préconfiguré dans [servers.json](docker/pgadmin/servers.json). Si vous avez personnalisé le nom de la base ou de l’utilisateur, adaptez les propriétés du serveur dans pgAdmin.
 
 | Champ | Valeur |
 |---|---|
@@ -46,7 +50,7 @@ Dans [Adminer](http://localhost:8081), choisir **PostgreSQL** et renseigner les 
 
 ### Accéder au site
 
-Ouvrir le [catalogue](http://localhost:8001/) puis la [connexion](http://localhost:8001/login.php). Si les ports ont été modifiés dans `.env`, adapter les liens selon `PHP_PORT` et `ADMINER_PORT`.
+Ouvrir le [catalogue](http://localhost:8001/) puis la [connexion](http://localhost:8001/login.php). Si les ports ont été modifiés dans `.env`, adapter les liens selon `PHP_PORT` et `PGADMIN_PORT`.
 
 Pour arrêter les services en conservant les données du volume `procedural_postgres_data`, utiliser la commande suivante.
 

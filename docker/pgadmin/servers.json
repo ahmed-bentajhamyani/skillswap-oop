@@ -1,0 +1,13 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "SkillSwap - PHP procédural",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "skillswap_procedural_db",
+      "Username": "skillswap",
+      "SSLMode": "prefer"
+    }
+  }
+}

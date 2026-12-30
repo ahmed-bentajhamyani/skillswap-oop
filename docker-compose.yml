@@ -21,13 +21,17 @@ services:
       timeout: 5s
       retries: 20
 
-  adminer:
-    image: adminer:5
-    container_name: skillswap_procedural_adminer
+  pgadmin:
+    image: dpage/pgadmin4:9
+    container_name: skillswap_procedural_pgadmin
     environment:
-      ADMINER_DEFAULT_SERVER: postgres
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD}
     ports:
-      - "127.0.0.1:${ADMINER_PORT}:8080"
+      - "127.0.0.1:${PGADMIN_PORT}:80"
+    volumes:
+      - procedural_pgadmin_data:/var/lib/pgadmin
+      - ./docker/pgadmin/servers.json:/pgadmin4/servers.json:ro
     depends_on:
       postgres:
         condition: service_healthy
@@ -51,3 +55,4 @@ services:
 
 volumes:
   procedural_postgres_data:
+  procedural_pgadmin_data:
