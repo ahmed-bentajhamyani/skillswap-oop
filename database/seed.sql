@@ -1,10 +1,14 @@
--- Profils fictifs sans connexion possible avant la création de vrais mots de passe.
+USE skillswap_procedural_db;
+
+-- Comptes fictifs du projet procédural. Importer une seule fois après schema.sql.
+SET @hash_demo = '$2y$12$4Umg0rCJwMswRw/l.SwHvuQV01coP0eWmGzd61QH2RvAOMANUBGC.';
+
 INSERT INTO utilisateurs (id, nom,email,mot_de_passe,role) VALUES
-(1, 'Samira El Amrani','samira@example.org','!','membre'),
-(2, 'Ali Idrissi','ali@example.org','!','membre'),
-(3, 'Nora Tazi','nora@example.org','!','membre'),
-(4, 'Mehdi Alaoui','mehdi@example.org','!','membre'),
-(5, 'Sara Amrani','sara@example.org','!','admin');
+(1, 'Samira El Amrani','samira@example.org',@hash_demo,'membre'),
+(2, 'Ali Idrissi','ali@example.org',@hash_demo,'membre'),
+(3, 'Nora Tazi','nora@example.org',@hash_demo,'membre'),
+(4, 'Mehdi Alaoui','mehdi@example.org',@hash_demo,'membre'),
+(5, 'Sara Amrani','sara@example.org',@hash_demo,'admin');
 
 INSERT INTO competences (id, nom,domaine) VALUES
 (1, 'Mécanique vélo','Bricolage'),(2, 'Entretien','Bricolage'),

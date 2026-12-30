@@ -1,3 +1,6 @@
+CREATE DATABASE IF NOT EXISTS skillswap_procedural_db CHARACTER SET utf8mb4;
+USE skillswap_procedural_db;
+
 CREATE TABLE utilisateurs (
     id INT AUTO_INCREMENT PRIMARY KEY,
     nom VARCHAR(100) NOT NULL,

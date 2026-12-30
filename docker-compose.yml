@@ -1,18 +1,20 @@
+name: skillswap-procedural
+
 services:
   mysql:
     image: mysql:8.0
-    container_name: skillswap_mysql
+    container_name: skillswap_procedural_mysql
     environment:
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
     ports:
       - "127.0.0.1:${MYSQL_PORT}:3306"
     volumes:
-      - mysql_data:/var/lib/mysql
+      - procedural_mysql_data:/var/lib/mysql
 
   phpmyadmin:
     image: phpmyadmin:latest
-    container_name: skillswap_phpmyadmin
+    container_name: skillswap_procedural_phpmyadmin
     environment:
       PMA_HOST: mysql
     ports:
@@ -22,7 +24,7 @@ services:
 
   php:
     build: .
-    container_name: skillswap_php
+    container_name: skillswap_procedural_php
     environment:
       DB_HOST: mysql
       DB_PORT: 3306
@@ -35,4 +37,4 @@ services:
       - ./src:/var/www/html
 
 volumes:
-  mysql_data:
+  procedural_mysql_data:
