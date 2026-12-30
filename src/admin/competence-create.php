@@ -42,8 +42,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (PDOException $exception) {
             $erreur = 'Enregistrement impossible.';
-            // MySQL renvoie 1062 si le nom existe déjà.
-            if (($exception->errorInfo[1] ?? 0) === 1062) {
+            // PostgreSQL renvoie 23505 si le nom existe déjà.
+            if ($exception->getCode() === '23505') {
                 $erreur = 'Cette compétence existe déjà.';
             }
         }

@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             $requete = $pdo->prepare("INSERT INTO ateliers
                 (titre, description, date_atelier, lieu, nombre_places, prix, niveau, animateur_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?) RETURNING id");
             $requete->execute([
                 $titre,
                 $description,
@@ -98,7 +98,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $animateurId
             ]);
 
-            $atelierId = $pdo->lastInsertId();
+            $atelierId = $requete->fetchColumn();
             $lien = $pdo->prepare("INSERT INTO atelier_competence (atelier_id, competence_id) VALUES (?, ?)");
             foreach ($choix as $competenceId) {
                 $lien->execute([$atelierId, $competenceId]);

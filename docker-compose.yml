@@ -1,40 +1,53 @@
 name: skillswap-procedural
 
 services:
-  mysql:
-    image: mysql:8.0
-    container_name: skillswap_procedural_mysql
+  postgres:
+    image: postgres:16
+    container_name: skillswap_procedural_postgres
     environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      TZ: Africa/Casablanca
     ports:
-      - "127.0.0.1:${MYSQL_PORT}:3306"
+      - "127.0.0.1:${POSTGRES_PORT}:5432"
     volumes:
-      - procedural_mysql_data:/var/lib/mysql
+      - procedural_postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./database/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
 
-  phpmyadmin:
-    image: phpmyadmin:latest
-    container_name: skillswap_procedural_phpmyadmin
+  adminer:
+    image: adminer:5
+    container_name: skillswap_procedural_adminer
     environment:
-      PMA_HOST: mysql
+      ADMINER_DEFAULT_SERVER: postgres
     ports:
-      - "127.0.0.1:${PHPMYADMIN_PORT}:80"
+      - "127.0.0.1:${ADMINER_PORT}:8080"
     depends_on:
-      - mysql
+      postgres:
+        condition: service_healthy
 
   php:
     build: .
     container_name: skillswap_procedural_php
     environment:
-      DB_HOST: mysql
-      DB_PORT: 3306
-      DB_NAME: ${MYSQL_DATABASE}
-      DB_USER: root
-      DB_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: ${POSTGRES_DB}
+      DB_USER: ${POSTGRES_USER}
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
       - "127.0.0.1:${PHP_PORT}:80"
     volumes:
       - ./src:/var/www/html
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
-  procedural_mysql_data:
+  procedural_postgres_data:

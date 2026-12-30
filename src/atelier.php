@@ -3,7 +3,7 @@ session_start();
 require_once __DIR__ . '/config/db.php';
 
 // 1. Lire l'identifiant dans l'URL (atelier.php?id=3).
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
 $atelier = false;
 
 if ($id > 0) {

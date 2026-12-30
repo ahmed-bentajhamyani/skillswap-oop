@@ -8,7 +8,7 @@ function e($texte)
 }
 
 $recherche = trim(filter_input(INPUT_GET, 'q') ?? '');
-$competence = filter_input(INPUT_GET, 'competence', FILTER_VALIDATE_INT);
+$competence = filter_input(INPUT_GET, 'competence', FILTER_VALIDATE_INT) ?: 0;
 $niveau = filter_input(INPUT_GET, 'niveau') ?? '';
 $niveaux = ['debutant' => 'Débutant', 'intermediaire' => 'Intermédiaire', 'avance' => 'Avancé'];
 
@@ -16,13 +16,13 @@ $competences = $pdo->query("SELECT id, nom FROM competences ORDER BY nom")->fetc
 
 // Regrouper les compétences pour obtenir une seule carte par atelier.
 $sql = "SELECT a.*, u.nom AS animateur,
-               GROUP_CONCAT(c.nom ORDER BY c.nom SEPARATOR ', ') AS competences,
-               GROUP_CONCAT(DISTINCT c.domaine ORDER BY c.domaine SEPARATOR ', ') AS domaines
+               STRING_AGG(c.nom, ', ' ORDER BY c.nom) AS competences,
+               STRING_AGG(DISTINCT c.domaine, ', ' ORDER BY c.domaine) AS domaines
         FROM ateliers a
         JOIN utilisateurs u ON u.id = a.animateur_id
         JOIN atelier_competence ac ON ac.atelier_id = a.id
         JOIN competences c ON c.id = ac.competence_id
-        WHERE a.titre LIKE :titre";
+        WHERE a.titre ILIKE :titre";
 
 $parametres = ['titre' => '%' . $recherche . '%'];
 

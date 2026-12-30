@@ -51,7 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $erreur = 'Adresse e-mail invalide.';
         } else {
             try {
-                // La colonne email est unique dans MySQL.
+                // La colonne email est unique dans PostgreSQL.
                 $stmt = $pdo->prepare("UPDATE utilisateurs SET nom = ?, email = ? WHERE id = ?");
                 $stmt->execute([$nom, $email, $id]);
 
@@ -62,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 exit;
             } catch (PDOException $exception) {
                 $erreur = 'Impossible de modifier le profil.';
-                if (($exception->errorInfo[1] ?? 0) === 1062) {
+                if ($exception->getCode() === '23505') {
                     $erreur = 'Cette adresse e-mail est déjà utilisée.';
                 }
             }

@@ -15,7 +15,7 @@ require_once __DIR__ . '/../config/db.php';
 $erreur = '';
 
 // Charger la compétence à modifier.
-$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
 $stmt = $pdo->prepare("SELECT * FROM competences WHERE id = ?");
 $stmt->execute([$id]);
 $competence = $stmt->fetch();
@@ -54,8 +54,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             exit;
         } catch (PDOException $exception) {
             $erreur = 'Enregistrement impossible.';
-            // MySQL renvoie 1062 si le nom existe déjà.
-            if (($exception->errorInfo[1] ?? 0) === 1062) {
+            // PostgreSQL renvoie 23505 si le nom existe déjà.
+            if ($exception->getCode() === '23505') {
                 $erreur = 'Cette compétence existe déjà.';
             }
         }

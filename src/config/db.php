@@ -6,7 +6,7 @@ $base = getenv('DB_NAME');
 $dbUser = getenv('DB_USER');
 $dbPassword = getenv('DB_PASSWORD');
 
-$dsn = "mysql:host=$hote;port=$port;dbname=$base;charset=utf8mb4";
+$dsn = "pgsql:host=$hote;port=$port;dbname=$base";
 
 try {
     $pdo = new PDO($dsn, $dbUser, $dbPassword);

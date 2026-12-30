@@ -15,7 +15,7 @@ require_once __DIR__ . '/../config/db.php';
 date_default_timezone_set('Africa/Casablanca');
 
 // 1. Chercher l'atelier du membre connecté.
-$atelierId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$atelierId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
 $animateurId = $_SESSION['utilisateur_id'];
 
 $stmt = $pdo->prepare("SELECT * FROM ateliers WHERE id = ? AND animateur_id = ?");

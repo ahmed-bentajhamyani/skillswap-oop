@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 // TODO : Refuser la suppression si le jeton CSRF est absent ou différent de celui de la session.
 
-$atelierId = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+$atelierId = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT) ?: 0;
 $animateurId = $_SESSION['utilisateur_id'];
 
 if (!$atelierId || $atelierId < 1) {

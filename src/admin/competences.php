@@ -17,7 +17,7 @@ $erreur = '';
 // TODO : Ajouter la protection CSRF au formulaire de suppression.
 // Supprimer une compétence uniquement si aucun atelier ne l'utilise.
 if (isset($_POST['supprimer'])) {
-    $id = filter_input(INPUT_POST, 'supprimer', FILTER_VALIDATE_INT);
+    $id = filter_input(INPUT_POST, 'supprimer', FILTER_VALIDATE_INT) ?: 0;
 
     try {
         $stmt = $pdo->prepare("DELETE FROM competences WHERE id = ?");
@@ -32,7 +32,7 @@ if (isset($_POST['supprimer'])) {
     } catch (PDOException $exception) {
         // La clé étrangère empêche de supprimer une compétence utilisée.
         $erreur = 'Suppression impossible.';
-        if (($exception->errorInfo[1] ?? 0) === 1451) {
+        if ($exception->getCode() === '23503') {
             $erreur = 'Cette compétence est utilisée par un atelier. Retirez-la de ses ateliers avant de la supprimer.';
         }
     }

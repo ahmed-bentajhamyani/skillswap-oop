@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         require_once __DIR__ . '/config/db.php';
 
         // Vérifier si l'adresse existe déjà.
-        $stmt = $pdo->prepare("SELECT id FROM utilisateurs WHERE email = ?");
+        $stmt = $pdo->prepare("SELECT id FROM utilisateurs WHERE LOWER(email) = LOWER(?)");
         $stmt->execute([$email]);
 
         if ($stmt->fetch()) {

@@ -2,46 +2,53 @@
 
 Ce dépôt contient la version procédurale de SkillSwap. Lancez-la pour observer son fonctionnement. Votre travail consiste à créer votre propre projet PHP orienté objet à partir de ce code et à conserver les fonctionnalités existantes.
 
-SkillSwap permet aux habitants d’un quartier de proposer des ateliers et de partager leurs compétences. Ce projet pédagogique utilise PHP 8.4 sans framework, PDO, MySQL 8.0 et Apache. Tailwind CSS est chargé par CDN et nécessite une connexion Internet pour afficher les styles.
+SkillSwap permet aux habitants d’un quartier de proposer des ateliers et de partager leurs compétences. Ce projet pédagogique utilise PHP 8.4 sans framework, PDO, PostgreSQL 16 et Apache. Tailwind CSS est chargé par CDN et nécessite une connexion Internet pour afficher les styles.
 
 ## Lancer le projet en local
 
-Utilisez un dossier distinct pour ce brief afin de conserver le code de l’atelier précédent. Docker Compose utilise le projet `skillswap-procedural`, son propre réseau et un volume MySQL séparé. Le cookie de session PHP s’appelle `SkillSwapProcedural`.
+Utilisez un dossier distinct pour ce brief afin de conserver le code de l’atelier précédent. Docker Compose utilise le projet `skillswap-procedural`, son propre réseau et un volume PostgreSQL séparé. Le cookie de session PHP s’appelle `SkillSwapProcedural`.
 
 | Service | Conteneur | Accès depuis votre ordinateur |
 |---|---|---|
 | Application | `skillswap_procedural_php` | http://localhost:8001 |
-| phpMyAdmin | `skillswap_procedural_phpmyadmin` | http://localhost:8081 |
-| MySQL | `skillswap_procedural_mysql` | `127.0.0.1:3307` |
+| Adminer | `skillswap_procedural_adminer` | http://localhost:8081 |
+| PostgreSQL | `skillswap_procedural_postgres` | `127.0.0.1:5433` |
 
-Dans Docker, PHP et phpMyAdmin contactent toujours MySQL à l’adresse `mysql:3306`.
+Dans Docker, PHP et Adminer utilisent le serveur `postgres` sur le port interne `5432`. Depuis un outil installé sur votre ordinateur, utilisez `127.0.0.1` et le port `5433`.
 
 1. Démarrer Docker Desktop ou Docker Engine avec Compose.
-2. À la racine du projet, copier `.env.example` vers `.env` **uniquement si ce fichier n’existe pas**. Choisir un mot de passe MySQL local avant le premier lancement. Ne pas publier `.env` dans Git.
-3. Ouvrir un terminal à la racine du projet et démarrer les services.
+2. Copier `.env.example` vers `.env` si le fichier est absent. Pour une ancienne installation, reprendre les variables du nouvel exemple. Choisir un mot de passe local pour `POSTGRES_PASSWORD` avant le premier démarrage. Ne pas publier `.env` dans Git.
+3. Depuis la racine du projet, lancer les services.
 
 ```bash
 docker compose up -d --build
 ```
 
-4. Attendre que MySQL soit prêt. Ouvrir [phpMyAdmin](http://localhost:8081), utiliser le serveur `mysql`, le compte `root` et la valeur de `MYSQL_ROOT_PASSWORD` du fichier `.env`.
+### Initialisation automatique de PostgreSQL
 
-### Initialiser la nouvelle base de données
+Au premier démarrage sur un volume vide, PostgreSQL crée la base `skillswap_procedural_db` indiquée par `POSTGRES_DB`. Docker monte ensuite deux scripts dans le dossier d’initialisation de PostgreSQL. Ils sont exécutés dans cet ordre.
 
-Le projet utilise sa propre base **`skillswap_procedural_db`**. Conserver `MYSQL_DATABASE=skillswap_procedural_db` dans `.env` pour que PHP utilise la même base que les deux scripts SQL. Aucune modification de la base de l’atelier précédent n’est nécessaire.
+1. [schema.sql](database/schema.sql) crée les quatre tables, leurs contraintes et les index uniques.
+2. [seed.sql](database/seed.sql) ajoute les cinq comptes, dix compétences et douze ateliers. Il règle aussi les prochains identifiants pour éviter les doublons.
 
-Au premier lancement, Docker crée la base vide. Dans phpMyAdmin, sélectionner cette base et utiliser l’onglet **Importer** pour charger ces deux fichiers en UTF-8, dans cet ordre.
+Ne pas importer ces fichiers une deuxième fois. Les données restent dans le volume `procedural_postgres_data`. Les modifications ultérieures des scripts ne sont pas appliquées automatiquement à une base déjà initialisée. Les données de l’ancien atelier restent dans leur volume d’origine.
 
-1. [schema.sql](database/schema.sql) crée la base si elle est absente, la sélectionne et crée les quatre tables.
-2. [seed.sql](database/seed.sql) sélectionne la même base puis ajoute 5 utilisateurs, 10 compétences, 12 ateliers et leurs associations.
+### Consulter les tables
 
-Aux lancements suivants, les données sont conservées. Ne pas réimporter les fichiers SQL.
+Dans [Adminer](http://localhost:8081), choisir **PostgreSQL** et renseigner les champs suivants.
+
+| Champ | Valeur |
+|---|---|
+| Serveur | `postgres` |
+| Utilisateur | `skillswap` ou la valeur de `POSTGRES_USER` |
+| Mot de passe | Valeur de `POSTGRES_PASSWORD` dans `.env` |
+| Base de données | `skillswap_procedural_db` ou la valeur de `POSTGRES_DB` |
 
 ### Accéder au site
 
-Ouvrir le [catalogue](http://localhost:8001/) puis la [connexion](http://localhost:8001/login.php). Si les ports ont été modifiés dans `.env`, adapter les liens selon `PHP_PORT` et `PHPMYADMIN_PORT`.
+Ouvrir le [catalogue](http://localhost:8001/) puis la [connexion](http://localhost:8001/login.php). Si les ports ont été modifiés dans `.env`, adapter les liens selon `PHP_PORT` et `ADMINER_PORT`.
 
-Pour arrêter les services en conservant les données du volume `procedural_mysql_data`, utiliser la commande suivante.
+Pour arrêter les services en conservant les données du volume `procedural_postgres_data`, utiliser la commande suivante.
 
 ```bash
 docker compose down
@@ -91,7 +98,7 @@ erDiagram
 | atelier_competence | atelier_id, competence_id | Chaque colonne référence la table correspondante. La paire est unique. |
 
 - **RG1 et RG2.** Un membre peut animer plusieurs ateliers. Chaque atelier a un seul animateur. La table de liaison permet d’associer plusieurs compétences à plusieurs ateliers. PHP exige au moins une compétence à la création et à la modification.
-- **RG3.** La suppression d’un atelier supprime ses liens par `ON DELETE CASCADE`. Les compétences restent disponibles. MySQL bloque la suppression d’une compétence encore utilisée.
+- **RG3.** La suppression d’un atelier supprime ses liens par `ON DELETE CASCADE`. Les compétences restent disponibles. PostgreSQL bloque la suppression d’une compétence encore utilisée.
 - **RG4.** Un membre doit supprimer ses ateliers avant de fermer son compte. Cela évite les ateliers sans animateur et laisse au membre le contrôle de chaque suppression. Le formulaire demande le mot de passe actuel.
 - **RG5.** À la création, la date doit être future. La capacité doit être un entier positif et le prix peut être nul. Lors d’une modification, une ancienne date peut être conservée.
 - **RG6.** L’inscription exige au moins huit caractères. PHP enregistre un hash avec `password_hash()` et vérifie le mot de passe avec `password_verify()`.
@@ -103,7 +110,7 @@ sequenceDiagram
     actor M as Membre
     participant B as Navigateur
     participant P as Apache et PHP
-    participant D as MySQL
+    participant D as PostgreSQL
     M->>B: Cliquer sur Créer un atelier
     B->>P: GET /ateliers/create.php
     P->>P: Vérifier la session et le rôle
@@ -130,20 +137,20 @@ sequenceDiagram
     end
 ```
 
-PHP lit l’identifiant de l’animateur dans la session. Après le premier `INSERT`, `lastInsertId()` fournit l’identifiant à utiliser dans la table de liaison. Si une insertion échoue, `rollBack()` annule la transaction pour éviter un atelier incomplet.
+PHP lit l’identifiant de l’animateur dans la session. La clause `RETURNING id` du premier `INSERT` renvoie une ligne. La méthode `fetchColumn()` récupère l’identifiant à utiliser dans la table de liaison. Si une insertion échoue, `rollBack()` annule la transaction pour éviter un atelier incomplet.
 
 ## Protection des données
 
 Les requêtes préparées PDO séparent les paramètres des instructions SQL. Les pages vérifient les droits côté serveur. Pour modifier ou supprimer un atelier, la requête vérifie son identifiant et celui de son animateur. Les formulaires contrôlent les valeurs reçues et les pages utilisent `htmlspecialchars()` pour afficher le texte saisi. La connexion renouvelle l’identifiant de session.
 
-**Limites de la version pédagogique.** La protection CSRF reste à ajouter aux formulaires qui modifient les données. Docker utilise actuellement le compte MySQL `root`. Avant toute mise en ligne, utiliser un compte aux droits limités, retirer les comptes de démonstration et activer HTTPS avec des cookies de session sécurisés.
+**Limites de la version pédagogique.** La protection CSRF reste à ajouter aux formulaires qui modifient les données. PHP utilise le compte d’administration local de PostgreSQL. Avant toute mise en ligne, utiliser un compte aux droits limités, retirer les comptes de démonstration et activer HTTPS avec des cookies de session sécurisés.
 
 ## Journal de débogage
 
 | Symptôme | Recherche de la cause | Correction |
 |---|---|---|
-| Les variables `DB_*` attendues par PHP manquaient dans la configuration initiale. | Comparaison de `getenv()` dans `db.php` avec le service PHP dans Compose. | Transmettre les variables au conteneur PHP. Le serveur interne est `mysql` sur le port 3306. |
-| La connexion ne vérifiait pas le mot de passe saisi. | En suivant la valeur de `$motDePasse`, on a constaté que l’inclusion de `db.php` la remplaçait par le mot de passe MySQL. | Renommer les variables de connexion en `$dbUser` et `$dbPassword`. Réinitialiser les mots de passe des comptes créés pendant ce défaut. |
+| Les variables `DB_*` attendues par PHP manquaient dans la configuration initiale. | Comparaison de `getenv()` dans `db.php` avec le service PHP dans Compose. | Transmettre les variables au conteneur PHP. Le serveur interne est `postgres` sur le port 5432. |
+| La connexion ne vérifiait pas le mot de passe saisi. | En suivant la valeur de `$motDePasse`, on a constaté que l’inclusion de `db.php` la remplaçait par le mot de passe PostgreSQL. | Renommer les variables de connexion en `$dbUser` et `$dbPassword`. Réinitialiser les mots de passe des comptes créés pendant ce défaut. |
 | La connexion de Samira renvoyait « Adresse e-mail ou mot de passe incorrect ». | Lecture du jeu de données et comparaison avec la valeur attendue par `password_verify()`. Le marqueur `!` ne représentait aucun hash valide. | Fournir un hash bcrypt valide dès la création des comptes dans `seed.sql`. |
 
 ## Vérifications à réaliser en local
