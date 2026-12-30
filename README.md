@@ -1,4 +1,4 @@
-# SkillSwap — Projet de départ en PHP procédural
+# SkillSwap — OOP — Projet de départ
 
 Ce dépôt contient la version procédurale de SkillSwap. Lancez-la pour observer son fonctionnement. Votre travail consiste à créer votre propre projet PHP orienté objet à partir de ce code et à conserver les fonctionnalités existantes.
 
@@ -6,13 +6,13 @@ SkillSwap permet aux habitants d’un quartier de proposer des ateliers et de pa
 
 ## Lancer le projet en local
 
-Utilisez un dossier distinct pour ce brief afin de conserver le code de l’atelier précédent. Docker Compose utilise le projet `skillswap-procedural`, son propre réseau et un volume PostgreSQL séparé. Le cookie de session PHP s’appelle `SkillSwapProcedural`.
+Utilisez un dossier distinct pour ce brief afin de conserver le code de l’atelier précédent. Docker Compose utilise le projet `skillswap-oop`, son propre réseau et un volume PostgreSQL séparé. Le cookie de session PHP s’appelle `SkillSwapOOP`.
 
 | Service | Conteneur | Accès depuis votre ordinateur |
 |---|---|---|
-| Application | `skillswap_procedural_php` | http://localhost:8001 |
-| pgAdmin 4 | `skillswap_procedural_pgadmin` | http://localhost:8081 |
-| PostgreSQL | `skillswap_procedural_postgres` | `127.0.0.1:5433` |
+| Application | `skillswap_oop_php` | http://localhost:8001 |
+| pgAdmin 4 | `skillswap_oop_pgadmin` | http://localhost:8081 |
+| PostgreSQL | `skillswap_oop_postgres` | `127.0.0.1:5433` |
 
 Dans Docker, PHP et pgAdmin utilisent le serveur `postgres` sur le port interne `5432`. Depuis un outil installé sur votre ordinateur, utilisez `127.0.0.1` et le port `5433`.
 
@@ -26,18 +26,18 @@ docker compose up -d --build
 
 ### Initialisation automatique de PostgreSQL
 
-Au premier démarrage sur un volume vide, PostgreSQL crée la base `skillswap_procedural_db` indiquée par `POSTGRES_DB`. Docker monte ensuite deux scripts dans le dossier d’initialisation de PostgreSQL. Ils sont exécutés dans cet ordre.
+Au premier démarrage sur un volume vide, PostgreSQL crée la base `skillswap_oop_db` indiquée par `POSTGRES_DB`. Docker monte ensuite deux scripts dans le dossier d’initialisation de PostgreSQL. Ils sont exécutés dans cet ordre.
 
 1. [schema.sql](database/schema.sql) crée les quatre tables, leurs contraintes et les index uniques.
 2. [seed.sql](database/seed.sql) ajoute les cinq comptes, dix compétences et douze ateliers. Il règle aussi les prochains identifiants pour éviter les doublons.
 
-Ne pas importer ces fichiers une deuxième fois. Les données restent dans le volume `procedural_postgres_data`. Les modifications ultérieures des scripts ne sont pas appliquées automatiquement à une base déjà initialisée. Les données de l’ancien atelier restent dans leur volume d’origine.
+Ne pas importer ces fichiers une deuxième fois. Les données restent dans le volume `oop_postgres_data`. Les modifications ultérieures des scripts ne sont pas appliquées automatiquement à une base déjà initialisée. Les données de l’ancien atelier restent dans leur volume d’origine.
 
 ### Consulter les tables
 
 1. Ouvrir [pgAdmin 4](http://localhost:8081). Se connecter avec `PGADMIN_DEFAULT_EMAIL` et `PGADMIN_DEFAULT_PASSWORD` du fichier `.env`. Ces valeurs créent le compte pgAdmin au premier démarrage.
 2. Développer **Servers → SkillSwap - PHP procédural**. Saisir le mot de passe PostgreSQL (`POSTGRES_PASSWORD`) lorsque pgAdmin le demande.
-3. Ouvrir **Databases → skillswap_procedural_db → Schemas → public → Tables** pour consulter les quatre tables.
+3. Ouvrir **Databases → skillswap_oop_db → Schemas → public → Tables** pour consulter les quatre tables.
 
 Le serveur est préconfiguré dans [servers.json](docker/pgadmin/servers.json). Si vous avez personnalisé le nom de la base ou de l’utilisateur, adaptez les propriétés du serveur dans pgAdmin.
 
@@ -46,13 +46,13 @@ Le serveur est préconfiguré dans [servers.json](docker/pgadmin/servers.json). 
 | Serveur | `postgres` |
 | Utilisateur | `skillswap` ou la valeur de `POSTGRES_USER` |
 | Mot de passe | Valeur de `POSTGRES_PASSWORD` dans `.env` |
-| Base de données | `skillswap_procedural_db` ou la valeur de `POSTGRES_DB` |
+| Base de données | `skillswap_oop_db` ou la valeur de `POSTGRES_DB` |
 
 ### Accéder au site
 
 Ouvrir le [catalogue](http://localhost:8001/) puis la [connexion](http://localhost:8001/login.php). Si les ports ont été modifiés dans `.env`, adapter les liens selon `PHP_PORT` et `PGADMIN_PORT`.
 
-Pour arrêter les services en conservant les données du volume `procedural_postgres_data`, utiliser la commande suivante.
+Pour arrêter les services en conservant les données du volume `oop_postgres_data`, utiliser la commande suivante.
 
 ```bash
 docker compose down

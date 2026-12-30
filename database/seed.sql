@@ -1,6 +1,6 @@
 BEGIN;
 
--- Comptes fictifs du projet procédural.
+-- Comptes fictifs du projet OOP.
 INSERT INTO utilisateurs (id, nom,email,mot_de_passe,role) VALUES
 (1, 'Samira El Amrani','samira@example.org','$2y$12$4Umg0rCJwMswRw/l.SwHvuQV01coP0eWmGzd61QH2RvAOMANUBGC.','membre'),
 (2, 'Ali Idrissi','ali@example.org','$2y$12$4Umg0rCJwMswRw/l.SwHvuQV01coP0eWmGzd61QH2RvAOMANUBGC.','membre'),
