@@ -1,64 +1,157 @@
-# SkillSwap — Starter
+# SkillSwap — Projet de départ en PHP procédural
 
-Ce dépôt contient les maquettes HTML/Tailwind et un environnement Docker local pour le workshop. Il ne contient ni code PHP, ni schéma SQL, ni requêtes, ni données SQL.
+Ce dépôt contient la version procédurale de SkillSwap. Lancez-la pour observer son fonctionnement. Votre travail consiste à créer votre propre projet PHP orienté objet à partir de ce code et à conserver les fonctionnalités existantes.
 
-## Lancement
+SkillSwap permet aux habitants d’un quartier de proposer des ateliers et de partager leurs compétences. Ce projet pédagogique utilise PHP 8.4 sans framework, PDO, MySQL 8.0 et Apache. Tailwind CSS est chargé par CDN et nécessite une connexion Internet pour afficher les styles.
 
-1. Installer et démarrer Docker Desktop (ou Docker Engine avec Compose).
-2. Copier `.env.example` vers `.env` et choisir des mots de passe locaux. Ne pas committer `.env`.
-3. Exécuter :
+## Lancer le projet en local
 
-   ```bash
-   docker compose up -d --build
-   ```
+Utilisez un dossier distinct pour ce brief afin de conserver le code de l’atelier précédent. Docker Compose utilise le projet `skillswap-procedural`, son propre réseau et un volume MySQL séparé. Le cookie de session PHP s’appelle `SkillSwapProcedural`.
 
-4. Ouvrir les maquettes : http://localhost:8000
-5. Ouvrir phpMyAdmin : http://localhost:8080 (serveur MySQL `mysql`, utilisateur et mot de passe de votre fichier `.env`).
+| Service | Conteneur | Accès depuis votre ordinateur |
+|---|---|---|
+| Application | `skillswap_procedural_php` | http://localhost:8001 |
+| phpMyAdmin | `skillswap_procedural_phpmyadmin` | http://localhost:8081 |
+| MySQL | `skillswap_procedural_mysql` | `127.0.0.1:3307` |
 
-Le service MySQL est nommé `mysql` dans le réseau Docker ; son port interne est 3306. Les ports hôte se modifient dans `.env` si nécessaire. Les variables d’environnement disponibles dans le conteneur PHP sont `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` et `DB_PASSWORD`. Seule la base vide est créée automatiquement par MySQL : vous devez concevoir et créer les tables vous-mêmes.
+Dans Docker, PHP et phpMyAdmin contactent toujours MySQL à l’adresse `mysql:3306`.
 
-Pour arrêter les services sans effacer la base :
+1. Démarrer Docker Desktop ou Docker Engine avec Compose.
+2. À la racine du projet, copier `.env.example` vers `.env` **uniquement si ce fichier n’existe pas**. Choisir un mot de passe MySQL local avant le premier lancement. Ne pas publier `.env` dans Git.
+3. Ouvrir un terminal à la racine du projet et démarrer les services.
+
+```bash
+docker compose up -d --build
+```
+
+4. Attendre que MySQL soit prêt. Ouvrir [phpMyAdmin](http://localhost:8081), utiliser le serveur `mysql`, le compte `root` et la valeur de `MYSQL_ROOT_PASSWORD` du fichier `.env`.
+
+### Initialiser la nouvelle base de données
+
+Le projet utilise sa propre base **`skillswap_procedural_db`**. Conserver `MYSQL_DATABASE=skillswap_procedural_db` dans `.env` pour que PHP utilise la même base que les deux scripts SQL. Aucune modification de la base de l’atelier précédent n’est nécessaire.
+
+Au premier lancement, Docker crée la base vide. Dans phpMyAdmin, sélectionner cette base et utiliser l’onglet **Importer** pour charger ces deux fichiers en UTF-8, dans cet ordre.
+
+1. [schema.sql](database/schema.sql) crée la base si elle est absente, la sélectionne et crée les quatre tables.
+2. [seed.sql](database/seed.sql) sélectionne la même base puis ajoute 5 utilisateurs, 10 compétences, 12 ateliers et leurs associations.
+
+Aux lancements suivants, les données sont conservées. Ne pas réimporter les fichiers SQL.
+
+### Accéder au site
+
+Ouvrir le [catalogue](http://localhost:8001/) puis la [connexion](http://localhost:8001/login.php). Si les ports ont été modifiés dans `.env`, adapter les liens selon `PHP_PORT` et `PHPMYADMIN_PORT`.
+
+Pour arrêter les services en conservant les données du volume `procedural_mysql_data`, utiliser la commande suivante.
 
 ```bash
 docker compose down
 ```
 
-## Pages fournies
+## Comptes de démonstration
 
-| Page HTML | Adresse de prévisualisation |
-| --- | --- |
-| Catalogue | `/index.html` |
-| Détail d’un atelier | `/atelier.html` |
-| Connexion | `/login.html` |
-| Inscription | `/register.html` |
-| Espace membre | `/dashboard.html` |
-| Création d’un atelier | `/ateliers/create.html` |
-| Modification d’un atelier | `/ateliers/edit.html` |
-| Profil | `/profil.html` |
-| Gestion des compétences | `/admin/competences.html` |
-| Modification d’une compétence | `/admin/competence-edit.html` |
-| Statistiques | `/statistiques.html` |
+**Usage local uniquement.** Les cinq profils fictifs partagent le mot de passe public `rasmuslerdorf`, tiré de [l’exemple officiel de password_verify()](https://www.php.net/manual/fr/function.password-verify.php). Les fichiers SQL contiennent le hash bcrypt. Ne jamais réutiliser ces comptes sur un serveur public.
 
-## Composants communs
+| Rôle | Adresse | Parcours à essayer |
+|---|---|---|
+| Membre | samira@example.org | Consulter ses quatre ateliers dans [Mes ateliers](http://localhost:8001/dashboard.php) |
+| Membre | ali@example.org | Vérifier que les ateliers de Samira ne sont pas modifiables |
+| Membre | nora@example.org | Consulter et modifier son profil |
+| Membre | mehdi@example.org | Consulter ses ateliers numériques |
+| Administratrice | sara@example.org | Gérer les [compétences](http://localhost:8001/admin/competences.php) |
 
-Les éléments de navigation et le pied de page sont centralisés dans `src/includes/` :
+Se déconnecter avant de changer de compte. Pour créer un nouveau membre, utiliser [Inscription](http://localhost:8001/register.php). Après l’inscription, se connecter avec le mot de passe choisi.
 
-- `header.html` : navigation publique (catalogue, statistiques, inscription, connexion).
-- `header-member.html` : navigation de l'espace membre.
-- `header-admin.html` : navigation de l'espace administrateur.
-- `footer.html` : pied de page commun.
+## Organisation du code
 
-Chaque maquette contient un commentaire indiquant le composant à intégrer. Les fichiers restent en HTML : les navigateurs ne savent pas inclure automatiquement un fragment HTML. La prévisualisation statique affiche donc le contenu principal des pages, sans le header ni le footer. Le binôme devra assembler ces composants avec `include` ou `require` en PHP, puis adapter la navigation et afficher le header approprié selon la session et le rôle. Les chemins absolus des liens des headers sont prévus pour le serveur local à la racine du site.
+| Fichier ou dossier | Responsabilité |
+|---|---|
+| `src/config/db.php` | Ouvrir la connexion PDO avec les variables fournies par Docker Compose |
+| `src/includes/` | Afficher la navigation selon le rôle et le pied de page |
+| `src/index.php`, `src/atelier.php` | Rechercher, filtrer et consulter les ateliers |
+| `src/register.php`, `src/login.php`, `src/logout.php` | Gérer les comptes et les sessions |
+| `src/profil.php`, `src/dashboard.php` | Modifier son profil et retrouver ses ateliers |
+| `src/ateliers/` | Créer, modifier et supprimer un atelier |
+| `src/admin/` | Gérer les compétences |
+| `src/statistiques.php` | Afficher les résultats des questions SQL 4, 5 et 6 |
 
-## À réaliser par le binôme
+## Modèle de données et choix de conception
 
-- Concevoir le MCD/ERD et le modèle relationnel.
-- Créer les tables et les données de test dans MySQL.
-- Écrire les requêtes SQL du cahier des charges.
-- Transformer ou intégrer les pages HTML dans votre propre architecture PHP. Adapter les liens, les actions des formulaires et les champs à votre implémentation.
-- Gérer la connexion PDO, l’authentification, les sessions, les droits d’accès, le CRUD, les validations serveur et la sécurité.
-- Remplacer les contenus fictifs par des données dynamiques et tester l’application.
+```mermaid
+erDiagram
+    UTILISATEURS ||--o{ ATELIERS : anime
+    ATELIERS ||--|{ ATELIER_COMPETENCE : mobilise
+    COMPETENCES ||--o{ ATELIER_COMPETENCE : concerne
+```
 
-**Les maquettes sont statiques :** les contenus sont uniquement des exemples visuels, les formulaires POST n’ont aucun traitement, les boutons de modification/suppression ne réalisent aucune action métier, et les espaces membre/administrateur ne sont pas protégés. Le catalogue, les filtres et les statistiques ne sont pas alimentés par la base. La validation et la sécurité doivent être réalisées côté serveur. N’entrez aucune donnée personnelle ou mot de passe réel dans les maquettes.
+| Table | Clé primaire | Relations et contraintes |
+|---|---|---|
+| utilisateurs | id | E-mail unique, rôle membre par défaut |
+| ateliers | id | animateur_id référence utilisateurs.id et est obligatoire |
+| competences | id | Nom unique, domaine obligatoire |
+| atelier_competence | atelier_id, competence_id | Chaque colonne référence la table correspondante. La paire est unique. |
 
-Tailwind est chargé via CDN pour éviter une étape d’installation ou de compilation ; un accès Internet est nécessaire pour afficher les styles. Ce mode est destiné au développement et à l’atelier, pas à la production.
+- **RG1 et RG2.** Un membre peut animer plusieurs ateliers. Chaque atelier a un seul animateur. La table de liaison permet d’associer plusieurs compétences à plusieurs ateliers. PHP exige au moins une compétence à la création et à la modification.
+- **RG3.** La suppression d’un atelier supprime ses liens par `ON DELETE CASCADE`. Les compétences restent disponibles. MySQL bloque la suppression d’une compétence encore utilisée.
+- **RG4.** Un membre doit supprimer ses ateliers avant de fermer son compte. Cela évite les ateliers sans animateur et laisse au membre le contrôle de chaque suppression. Le formulaire demande le mot de passe actuel.
+- **RG5.** À la création, la date doit être future. La capacité doit être un entier positif et le prix peut être nul. Lors d’une modification, une ancienne date peut être conservée.
+- **RG6.** L’inscription exige au moins huit caractères. PHP enregistre un hash avec `password_hash()` et vérifie le mot de passe avec `password_verify()`.
+
+## Parcours d’une requête de création
+
+```mermaid
+sequenceDiagram
+    actor M as Membre
+    participant B as Navigateur
+    participant P as Apache et PHP
+    participant D as MySQL
+    M->>B: Cliquer sur Créer un atelier
+    B->>P: GET /ateliers/create.php
+    P->>P: Vérifier la session et le rôle
+    P->>D: SELECT des compétences
+    D-->>P: Liste des compétences
+    P-->>B: Formulaire HTML
+    M->>B: Remplir le formulaire et publier
+    B->>P: POST /ateliers/create.php
+    P->>P: Vérifier les champs et les compétences
+    alt Données invalides
+        P-->>B: Formulaire avec erreur
+    else Données valides
+        P->>D: Début de transaction et INSERT atelier
+        D-->>P: Identifiant du nouvel atelier
+        loop Chaque compétence cochée
+            P->>D: INSERT dans atelier_competence
+        end
+        P->>D: COMMIT
+        P-->>B: Redirection HTTP 303 vers /index.php
+        B->>P: GET /index.php
+        P->>D: SELECT du catalogue
+        D-->>P: Ateliers
+        P-->>B: Catalogue et confirmation
+    end
+```
+
+PHP lit l’identifiant de l’animateur dans la session. Après le premier `INSERT`, `lastInsertId()` fournit l’identifiant à utiliser dans la table de liaison. Si une insertion échoue, `rollBack()` annule la transaction pour éviter un atelier incomplet.
+
+## Protection des données
+
+Les requêtes préparées PDO séparent les paramètres des instructions SQL. Les pages vérifient les droits côté serveur. Pour modifier ou supprimer un atelier, la requête vérifie son identifiant et celui de son animateur. Les formulaires contrôlent les valeurs reçues et les pages utilisent `htmlspecialchars()` pour afficher le texte saisi. La connexion renouvelle l’identifiant de session.
+
+**Limites de la version pédagogique.** La protection CSRF reste à ajouter aux formulaires qui modifient les données. Docker utilise actuellement le compte MySQL `root`. Avant toute mise en ligne, utiliser un compte aux droits limités, retirer les comptes de démonstration et activer HTTPS avec des cookies de session sécurisés.
+
+## Journal de débogage
+
+| Symptôme | Recherche de la cause | Correction |
+|---|---|---|
+| Les variables `DB_*` attendues par PHP manquaient dans la configuration initiale. | Comparaison de `getenv()` dans `db.php` avec le service PHP dans Compose. | Transmettre les variables au conteneur PHP. Le serveur interne est `mysql` sur le port 3306. |
+| La connexion ne vérifiait pas le mot de passe saisi. | En suivant la valeur de `$motDePasse`, on a constaté que l’inclusion de `db.php` la remplaçait par le mot de passe MySQL. | Renommer les variables de connexion en `$dbUser` et `$dbPassword`. Réinitialiser les mots de passe des comptes créés pendant ce défaut. |
+| La connexion de Samira renvoyait « Adresse e-mail ou mot de passe incorrect ». | Lecture du jeu de données et comparaison avec la valeur attendue par `password_verify()`. Le marqueur `!` ne représentait aucun hash valide. | Fournir un hash bcrypt valide dès la création des comptes dans `seed.sql`. |
+
+## Vérifications à réaliser en local
+
+Ces résultats sont attendus sur le jeu initial, avant toute modification.
+
+1. Ouvrir le catalogue sans session. Vérifier les 12 ateliers, puis filtrer par « Mécanique vélo » pour en retrouver 3.
+2. Se connecter avec Samira. Vérifier que le tableau de bord affiche 4 ateliers et que l’accès à `/ateliers/edit.php?id=2`, propriété d’Ali, est refusé.
+3. Créer un atelier avec deux compétences, vérifier sa fiche, modifier une compétence puis supprimer cet atelier. Les compétences doivent rester disponibles.
+4. Se connecter avec Sara. Créer, renommer puis supprimer une compétence de test. Vérifier que le nom « HTML » est refusé en double.
+5. Ouvrir les [statistiques](http://localhost:8001/statistiques.php). « Yoga » doit afficher zéro atelier. Le domaine « Numérique » compte les ateliers 4, 9 et 11 une seule fois chacun, pour un prix moyen de 6,67 DH.
